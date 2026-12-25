@@ -29,7 +29,6 @@ async function mapillaryNear(place, half, pano) {
   // Без computed_geometry кадр ще не оброблений: переглядач часто не може його відкрити
   // а без жодної мініатюри показувати нічого
   const ok = data.filter((i) => i.computed_geometry && (i.quality_score ?? 1) > 0.25 && (i.thumb_2048_url || i.thumb_1024_url));
-  console.debug(`Mapillary: кадрів ${data.length}, придатних ${ok.length}, з великою мініатюрою ${data.filter((i) => i.thumb_2048_url).length}`);
   if (!ok.length) return null;
   // Перший кадр - загадане місце, решта - запасні, якщо він не відкриється
   const shots = ok.sort(() => Math.random() - 0.5).slice(0, 5).map((i) => {
@@ -102,9 +101,11 @@ async function commonsPlace(places, used) {
 
 /** Знаходить нове місце для раунду. */
 export async function findLocation(places, used) {
-  if (!TOKEN) return commonsPlace(places, used);
+  // Mapillary з 2022 року не показує знімки України заради безпеки, тож там граємо з фото
+  const abroad = places.filter((p) => p.country !== 'Україна');
+  if (!TOKEN || !abroad.length) return commonsPlace(places, used);
   try {
-    return await mapillaryPlace(places, used);
+    return await mapillaryPlace(abroad, used);
   } catch (e) {
     // Панорами недоступні - граємо з фото, але чесно кажемо чому
     const loc = await commonsPlace(places, used);

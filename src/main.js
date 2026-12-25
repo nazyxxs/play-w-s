@@ -71,6 +71,7 @@ function choice(name, options, value, onpick) {
 function menu() {
   const save = () => store.set('settings', settings);
   const best = h('p', { class: 'best' });
+  const source = h('span');
   const cityRow = h('div', { class: 'sub' }, h('label', { for: 'city' }, 'Місто'),
     h('select', { id: 'city', onchange: (e) => { settings.city = e.target.value; update(); } },
       [...UKRAINE].sort((a, b) => a.name.localeCompare(b.name, 'uk'))
@@ -85,6 +86,7 @@ function menu() {
     cityRow.hidden = settings.mode !== 'city';
     namesRow.hidden = !settings.duo;
     const record = store.get('best', {})[bestKey()];
+    source.textContent = TOKEN && settings.mode === 'world' ? 'Панорами: Mapillary. ' : 'Фото: Wikimedia Commons. ';
     best.textContent = record ? `Рекорд тут: ${formatNumber(record)} з ${formatNumber(MAX_POINTS * ROUNDS)}` : '';
   }
 
@@ -102,7 +104,7 @@ function menu() {
         choice('time', [['0', 'Без ліміту'], ['60', '1 хв'], ['120', '2 хв']], String(settings.time),
           (v) => { settings.time = Number(v); update(); })),
       h('button', { class: 'go', type: 'submit' }, 'Поїхали'), best),
-    h('footer', {}, TOKEN ? 'Панорами: Mapillary. ' : 'Фото: Wikimedia Commons. ', 'Зробив nazyxxs.')));
+    h('footer', {}, source, 'Зробив nazyxxs.')));
   update();
 }
 
@@ -218,17 +220,9 @@ async function streetView(el, loc) {
   el.classList.add('street');
   let alive = true;
   cleanup.push(() => { alive = false; });
-  const { Viewer, GraphDataProvider } = await import('mapillary-js');
+  const { Viewer } = await import('mapillary-js');
   if (!alive) return;
-  // mapillary-js 4.1.2 падає, якщо в панорами немає мініатюри 2048: підставляємо 1024
-  const dataProvider = new GraphDataProvider({ accessToken: TOKEN });
-  const getImages = dataProvider.getImages.bind(dataProvider);
-  dataProvider.getImages = async (ids) => (await getImages(ids)).map((item) => {
-    const { node } = item;
-    if (node?.thumb && !node.thumb.url) node.thumb.url = node.thumb_2048_url ?? node.thumb_1024_url;
-    return item;
-  });
-  const viewer = new Viewer({ dataProvider, container: el, component: { cover: false, sequence: false, zoom: false } });
+  const viewer = new Viewer({ accessToken: TOKEN, container: el, component: { cover: false, sequence: false, zoom: false } });
   cleanup.push(() => viewer.remove());
   while (alive) {
     try {
