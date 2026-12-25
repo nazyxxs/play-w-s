@@ -49,3 +49,12 @@ export const wrapLng = (lng) => ((((lng + 180) % 360) + 360) % 360) - 180;
 
 export const totals = (rounds, playerCount) => Array.from({ length: playerCount },
   (_, i) => rounds.reduce((sum, r) => sum + r.guesses[i].points, 0));
+
+/**
+ * Приводить токен Mapillary до вигляду MLY|число|код.
+ * Рятує, коли при копіюванні риски стали пробілами або додались переноси рядків.
+ */
+export function cleanToken(raw = '') {
+  const m = raw.trim().match(/^MLY[\s|]+(\d+)[\s|]+([\da-f\s]+)$/i);
+  return m ? `MLY|${m[1]}|${m[2].replace(/\s+/g, '')}` : raw.replace(/\s+/g, '');
+}

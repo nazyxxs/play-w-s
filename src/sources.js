@@ -1,8 +1,7 @@
-import { distanceKm, pick, pickPlace, randomPoint } from './logic.js';
+import { cleanToken, distanceKm, pick, pickPlace, randomPoint } from './logic.js';
 import { looksOutdoor } from './filter.js';
 
-// Пробіли й переноси, що випадково потрапили при копіюванні, прибираємо
-export const TOKEN = (import.meta.env?.VITE_MAPILLARY_TOKEN ?? '').replace(/\s+/g, '');
+export const TOKEN = cleanToken(import.meta.env?.VITE_MAPILLARY_TOKEN);
 
 async function getJson(url) {
   const res = await fetch(url, { signal: AbortSignal.timeout(12000) });

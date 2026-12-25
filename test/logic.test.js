@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { distanceKm, formatKm, pickPlace, points, randomPoint, totals, wrapLng } from '../src/logic.js';
+import { cleanToken, distanceKm, formatKm, pickPlace, points, randomPoint, totals, wrapLng } from '../src/logic.js';
 import { modeConfig, UKRAINE, WORLD } from '../src/places.js';
 
 const lviv = { lat: 49.8397, lng: 24.0297 };
@@ -53,4 +53,12 @@ test('довгота загортається, суми рахуються', () 
   assert.equal(wrapLng(190), -170);
   assert.equal(wrapLng(-540), -180);
   assert.deepEqual(totals([{ guesses: [{ points: 5 }, { points: 1 }] }, { guesses: [{ points: 2 }, { points: 9 }] }], 2), [7, 10]);
+});
+test('токен відновлюється після невдалого копіювання', () => {
+  const good = 'MLY|123456|00aa11bb22cc';
+  assert.equal(cleanToken(good), good);
+  assert.equal(cleanToken(' MLY|123456|00aa11 bb22cc\n'), good);
+  assert.equal(cleanToken('MLY 123456 00aa11 bb22cc'), good);
+  assert.equal(cleanToken(undefined), '');
+  assert.equal(cleanToken(''), '');
 });
