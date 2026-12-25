@@ -44,7 +44,7 @@ function show(...nodes) {
 }
 
 function pin(color, label) {
-  const el = h('div', { class: 'pin' }, h('span', { class: 'pin-head', style: `background:${color}` }, h('b', {}, label)));
+  const el = h('div', { class: 'pin' }, h('span', { class: 'pin-head', style: `background:${color};color:${color === COLORS[0] ? '#14202b' : '#fff'}` }, h('b', {}, label)));
   return L.divIcon({ className: '', html: el, iconSize: [34, 44], iconAnchor: [17, 42] });
 }
 
