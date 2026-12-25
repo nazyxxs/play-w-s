@@ -89,12 +89,11 @@ async function commonsNear(place) {
 }
 
 async function commonsPlace(places, used) {
+  // Три місця одночасно: беремо те, що знайшлося першим
   let lastError;
-  for (let step = 0; step < 14; step += 1) {
-    try {
-      const hit = await commonsNear(pickPlace(places, used));
-      if (hit) return hit;
-    } catch (e) { lastError = e; }
+  for (let step = 0; step < 5; step += 1) {
+    const tries = Array.from({ length: 3 }, async () => (await commonsNear(pickPlace(places, used))) ?? Promise.reject(new Error('Немає фото поруч')));
+    try { return await Promise.any(tries); } catch (e) { lastError = e.errors?.at(-1) ?? e; }
   }
   throw lastError ?? new Error('Немає фото поруч');
 }
