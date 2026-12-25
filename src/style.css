@@ -100,3 +100,7 @@ tfoot { font-weight: 700; font-size: 1.15rem; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 
 .notice { position: absolute; top: calc(68px + env(safe-area-inset-top)); left: 12px; right: 12px; background: #fff; padding: 10px 14px 7px; border-radius: 8px; font-size: .9rem; overflow-wrap: anywhere; }
+
+/* Панорама Mapillary: компас угорі, підпис автора не ховається під кнопкою */
+.street .mapillary-bearing-indicator-container { top: calc(66px + env(safe-area-inset-top)); bottom: auto; right: 12px; }
+@media (max-width: 899px) { .street { bottom: calc(80px + env(safe-area-inset-bottom)); } }

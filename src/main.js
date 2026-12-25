@@ -215,11 +215,12 @@ function turn(loc, guesses) {
 }
 
 async function streetView(el, loc) {
+  el.classList.add('street');
   let alive = true;
   cleanup.push(() => { alive = false; });
   const { Viewer } = await import('mapillary-js');
   if (!alive) return;
-  const viewer = new Viewer({ accessToken: TOKEN, container: el, component: { cover: false } });
+  const viewer = new Viewer({ accessToken: TOKEN, container: el, component: { cover: false, sequence: false, zoom: false } });
   cleanup.push(() => viewer.remove());
   viewer.moveTo(loc.imageId).catch((e) => {
     if (alive && e?.name !== 'CancelMapillaryError') el.append(h('p', { class: 'view-error' }, 'Панорама не відкрилась. Натисни "Інше місце".'));
