@@ -7,8 +7,10 @@ export const TOKEN = (import.meta.env?.VITE_MAPILLARY_TOKEN ?? '').replace(/\s+/
 async function getJson(url) {
   const res = await fetch(url, { signal: AbortSignal.timeout(12000) });
   if (!res.ok) {
-    const err = new Error(`HTTP ${res.status}`);
-    err.status = res.status;
+    const api = (await res.json().catch(() => null))?.error;
+    const err = new Error(api?.message ? `${res.status}: ${api.message}` : `HTTP ${res.status}`);
+    // Код 190 - Mapillary не визнає токен (відповідь приходить зі статусом 400 або 401)
+    err.badToken = api?.code === 190 || res.status === 401 || res.status === 403;
     throw err;
   }
   return res.json();
@@ -43,7 +45,7 @@ async function mapillaryPlace(places, used) {
     const hit = results.find((r) => r.status === 'fulfilled' && r.value);
     if (hit) return hit.value;
     lastError = results.find((r) => r.status === 'rejected')?.reason ?? lastError;
-    if (lastError?.status === 401 || lastError?.status === 403) break;
+    if (lastError?.badToken) break;
   }
   throw lastError ?? new Error('Немає панорам поруч');
 }
@@ -94,4 +96,14 @@ async function commonsPlace(places, used) {
 }
 
 /** Знаходить нове місце для раунду. */
-export const findLocation = (places, used) => (TOKEN ? mapillaryPlace : commonsPlace)(places, used);
+export async function findLocation(places, used) {
+  if (!TOKEN) return commonsPlace(places, used);
+  try {
+    return await mapillaryPlace(places, used);
+  } catch (e) {
+    // Панорами недоступні - граємо з фото, але чесно кажемо чому
+    const loc = await commonsPlace(places, used);
+    const why = String(e.message).replaceAll(TOKEN, '***').slice(0, 160);
+    return { ...loc, notice: e.badToken ? `Mapillary не прийняв токен, тому показуємо фото. ${why}` : `Панорами зараз недоступні, тому показуємо фото. ${why}` };
+  }
+}

@@ -135,12 +135,10 @@ async function nextRound() {
     if (g !== game) return;
     if (g.rounds.length + 1 < ROUNDS) prepare();
     turn(loc, []);
-  } catch (e) {
+  } catch {
     if (g !== game) return;
-    const badToken = TOKEN && (e.status === 401 || e.status === 403);
     show(h('main', { class: 'wait' }, h('div', { class: 'sign' }, h('h2', {}, 'Місце не знайшлося'),
-      h('p', {}, badToken ? 'Mapillary не прийняв токен. Перевір змінну MAPILLARY_TOKEN у налаштуваннях репозиторію.'
-        : "Перевір інтернет і спробуй ще раз.")),
+      h('p', {}, "Перевір інтернет і спробуй ще раз.")),
     h('button', { class: 'go', onclick: () => { prepare(); nextRound(); } }, 'Спробувати ще раз'),
     h('button', { class: 'quiet', onclick: quit }, 'У меню')));
   }
@@ -243,6 +241,7 @@ function photoView(el, loc) {
     setZoom(1);
     [...dots.children].forEach((d, n) => d.setAttribute('aria-pressed', String(n === i)));
   }
+  if (loc.notice) el.append(h('p', { class: 'notice' }, loc.notice));
   img.onerror = () => { if (!el.querySelector('.view-error')) el.append(h('p', { class: 'view-error' }, 'Фото не відкрилось. Натисни "Інше місце".')); };
   if (loc.photos.length > 1) dots.append(...loc.photos.map((_, i) => h('button', { class: 'plate', onclick: () => open(i) }, `Фото ${i + 1}`)));
 

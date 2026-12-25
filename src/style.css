@@ -98,3 +98,5 @@ tfoot { font-weight: 700; font-size: 1.15rem; }
   .sheet { width: 400px; max-height: none; align-content: center; order: -1; padding: 24px; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+.notice { position: absolute; top: calc(68px + env(safe-area-inset-top)); left: 12px; right: 12px; background: #fff; padding: 10px 14px 7px; border-radius: 8px; font-size: .9rem; overflow-wrap: anywhere; }
