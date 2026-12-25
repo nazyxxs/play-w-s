@@ -218,9 +218,17 @@ async function streetView(el, loc) {
   el.classList.add('street');
   let alive = true;
   cleanup.push(() => { alive = false; });
-  const { Viewer } = await import('mapillary-js');
+  const { Viewer, GraphDataProvider } = await import('mapillary-js');
   if (!alive) return;
-  const viewer = new Viewer({ accessToken: TOKEN, container: el, component: { cover: false, sequence: false, zoom: false } });
+  // mapillary-js 4.1.2 падає, якщо в панорами немає мініатюри 2048: підставляємо 1024
+  const dataProvider = new GraphDataProvider({ accessToken: TOKEN });
+  const getImages = dataProvider.getImages.bind(dataProvider);
+  dataProvider.getImages = async (ids) => (await getImages(ids)).map((item) => {
+    const { node } = item;
+    if (node?.thumb && !node.thumb.url) node.thumb.url = node.thumb_2048_url ?? node.thumb_1024_url;
+    return item;
+  });
+  const viewer = new Viewer({ dataProvider, container: el, component: { cover: false, sequence: false, zoom: false } });
   cleanup.push(() => viewer.remove());
   while (alive) {
     try {

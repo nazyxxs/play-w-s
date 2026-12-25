@@ -22,12 +22,14 @@ async function mapillaryNear(place, half, pano) {
   const bbox = [p.lng - half, p.lat - half, p.lng + half, p.lat + half].map((n) => n.toFixed(5)).join(',');
   const q = new URLSearchParams({
     access_token: TOKEN, bbox, limit: '60',
-    fields: 'id,computed_geometry,geometry,is_pano,quality_score',
+    fields: 'id,computed_geometry,is_pano,quality_score,thumb_1024_url,thumb_2048_url',
   });
   if (pano) q.set('is_pano', 'true');
   const { data = [] } = await getJson(`https://graph.mapillary.com/images?${q}`);
   // Без computed_geometry кадр ще не оброблений: переглядач часто не може його відкрити
-  const ok = data.filter((i) => i.computed_geometry && (i.quality_score ?? 1) > 0.25);
+  // а без жодної мініатюри показувати нічого
+  const ok = data.filter((i) => i.computed_geometry && (i.quality_score ?? 1) > 0.25 && (i.thumb_2048_url || i.thumb_1024_url));
+  console.debug(`Mapillary: кадрів ${data.length}, придатних ${ok.length}, з великою мініатюрою ${data.filter((i) => i.thumb_2048_url).length}`);
   if (!ok.length) return null;
   // Перший кадр - загадане місце, решта - запасні, якщо він не відкриється
   const shots = ok.sort(() => Math.random() - 0.5).slice(0, 5).map((i) => {
