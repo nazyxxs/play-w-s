@@ -222,9 +222,20 @@ async function streetView(el, loc) {
   if (!alive) return;
   const viewer = new Viewer({ accessToken: TOKEN, container: el, component: { cover: false, sequence: false, zoom: false } });
   cleanup.push(() => viewer.remove());
-  viewer.moveTo(loc.imageId).catch((e) => {
-    if (alive && e?.name !== 'CancelMapillaryError') el.append(h('p', { class: 'view-error' }, 'Панорама не відкрилась. Натисни "Інше місце".'));
-  });
+  while (alive) {
+    try {
+      await viewer.moveTo(loc.imageId);
+      return;
+    } catch (e) {
+      if (!alive || e?.name === 'CancelMapillaryError') return;
+      const next = loc.spare.shift();
+      if (!next) {
+        el.append(h('p', { class: 'view-error' }, 'Панорама не відкрилась. Натисни "Інше місце".'));
+        return;
+      }
+      Object.assign(loc, next); // відповідь переїжджає разом із кадром
+    }
+  }
 }
 
 function photoView(el, loc) {

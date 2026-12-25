@@ -26,11 +26,15 @@ async function mapillaryNear(place, half, pano) {
   });
   if (pano) q.set('is_pano', 'true');
   const { data = [] } = await getJson(`https://graph.mapillary.com/images?${q}`);
-  const ok = data.filter((i) => (i.computed_geometry ?? i.geometry) && (i.quality_score ?? 1) > 0.25);
+  // Без computed_geometry кадр ще не оброблений: переглядач часто не може його відкрити
+  const ok = data.filter((i) => i.computed_geometry && (i.quality_score ?? 1) > 0.25);
   if (!ok.length) return null;
-  const img = pick(ok);
-  const [lng, lat] = (img.computed_geometry ?? img.geometry).coordinates;
-  return { kind: 'street', imageId: String(img.id), lat, lng, place };
+  // Перший кадр - загадане місце, решта - запасні, якщо він не відкриється
+  const shots = ok.sort(() => Math.random() - 0.5).slice(0, 5).map((i) => {
+    const [lng, lat] = i.computed_geometry.coordinates;
+    return { imageId: String(i.id), lat, lng };
+  });
+  return { kind: 'street', ...shots[0], spare: shots.slice(1), place };
 }
 
 async function mapillaryPlace(places, used) {
