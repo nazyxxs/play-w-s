@@ -1,4 +1,5 @@
 import { distanceKm, pick, pickPlace, randomPoint } from './logic.js';
+import { looksOutdoor } from './filter.js';
 
 export const TOKEN = (import.meta.env?.VITE_MAPILLARY_TOKEN ?? '').trim();
 
@@ -48,8 +49,6 @@ async function mapillaryPlace(places, used) {
 
 // ---------- Wikimedia Commons: фото з координатами, без ключів ----------
 
-const BAD_TITLE = /\b(map|plan|logo|coat of arms|flag|portrait|diagram|scan|stamp|coin|poster|painting|drawing|engraving|postcard|interior|museum|aerial|satellite|insect|bird|flower|18\d\d|19[0-7]\d)|мапа|карта|план|герб|прапор|портрет|інтер|поштів|листівк|музей|схема/i;
-
 const plain = (html = '') => new DOMParser().parseFromString(html, 'text/html').body.textContent.trim();
 
 async function commonsNear(place) {
@@ -57,16 +56,17 @@ async function commonsNear(place) {
   const q = new URLSearchParams({
     action: 'query', format: 'json', formatversion: '2', origin: '*',
     generator: 'geosearch', ggscoord: `${p.lat.toFixed(5)}|${p.lng.toFixed(5)}`,
-    ggsradius: '2500', ggslimit: '50', ggsnamespace: '6',
-    prop: 'imageinfo|coordinates', colimit: '50',
+    ggsradius: '4000', ggslimit: '100', ggsnamespace: '6',
+    prop: 'imageinfo|coordinates', colimit: '100',
     iiprop: 'url|mime|size|extmetadata', iiurlwidth: '1280',
-    iiextmetadatafilter: 'Artist|LicenseShortName',
+    iiextmetadatafilter: 'Artist|LicenseShortName|Categories',
   });
   const json = await getJson(`https://commons.wikimedia.org/w/api.php?${q}`);
   const photos = (json.query?.pages ?? []).flatMap((page) => {
     const info = page.imageinfo?.[0];
     const at = page.coordinates?.[0];
-    if (!info || !at || info.mime !== 'image/jpeg' || BAD_TITLE.test(page.title)) return [];
+    if (!info || !at || info.mime !== 'image/jpeg') return [];
+    if (!looksOutdoor(page.title, info.extmetadata?.Categories?.value)) return [];
     if (info.width < 1400 || info.width < info.height * 1.2 || info.width > info.height * 4) return [];
     return [{
       src: info.thumburl ?? info.url, page: info.descriptionurl, lat: at.lat, lng: at.lon,
@@ -83,7 +83,7 @@ async function commonsNear(place) {
 
 async function commonsPlace(places, used) {
   let lastError;
-  for (let step = 0; step < 8; step += 1) {
+  for (let step = 0; step < 14; step += 1) {
     try {
       const hit = await commonsNear(pickPlace(places, used));
       if (hit) return hit;
