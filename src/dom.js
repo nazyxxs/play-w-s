@@ -26,6 +26,7 @@ export function show(...nodes) {
   cleanup.forEach((fn) => fn());
   cleanup = [];
   document.title = 'Шашки';
+  document.querySelectorAll('dialog').forEach((d) => d.remove());
   document.getElementById('app').replaceChildren(...nodes);
   window.scrollTo(0, 0);
 }
@@ -42,16 +43,17 @@ export async function run(button, action) {
 }
 
 /** Кнопка, яку для важливої дії треба натиснути двічі. */
-export function sureButton(label, question, action) {
+export function sureButton(label, question, action, cls = 'quiet', ico = null) {
   let armed = false;
   let timer;
-  const b = h('button', { type: 'button', class: 'quiet', onclick: () => {
+  const text = h('span', {}, label);
+  const set = (on) => { armed = on; text.textContent = on ? question : label; b.classList.toggle('armed', on); };
+  const b = h('button', { type: 'button', class: cls, onclick: () => {
     clearTimeout(timer);
-    if (armed) { armed = false; b.textContent = label; action(b); return; }
-    armed = true;
-    b.textContent = question;
-    timer = setTimeout(() => { armed = false; b.textContent = label; }, 4000);
-  } }, label);
+    if (armed) { set(false); action(b); return; }
+    set(true);
+    timer = setTimeout(() => set(false), 4000);
+  } }, ico, text);
   return b;
 }
 

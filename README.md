@@ -13,7 +13,8 @@
 
 ## Як влаштовано
 
-- `src/engine.js` - правила, `src/board.js` - дошка, `src/main.js` - екрани, `src/api.js` - зв'язок із базою.
+- `src/engine.js` - правила, `src/board.js` - дошка й перетягування, `src/table.js` - ігровий стіл, `src/main.js` - екрани, `src/api.js` - звʼязок із базою.
+- `src/look.js` - вибір дошки, `src/sound.js` - звуки.
 - `supabase/shashky.sql` - таблиці й функції. Запускати в окремому проєкті Supabase.
 - `src/config.js` - адреса проєкту Supabase і publishable key (його можна показувати).
 

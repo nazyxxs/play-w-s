@@ -12,8 +12,8 @@ export function stitches() {
       const gx = Math.abs(x - 19);
       const gem = gx + dy <= 2 || (gx + Math.abs(dy - 6) <= 1);
       const edge = (y === 0 || y === H - 1) && x % 2 === 0;
-      if (star) cells.push([x, y, '#b02a45']);
-      else if (gem || edge) cells.push([x, y, '#1c1d21']);
+      if (star) cells.push([x, y, '#e0435f']);
+      else if (gem || edge) cells.push([x, y, '#e8e3da']);
     }
   }
   const cross = ([x, y, c]) => `<path stroke="${c}" d="M${x * S + 0.6} ${y * S + 0.6}l2.8 2.8m0-2.8l-2.8 2.8"/>`;
