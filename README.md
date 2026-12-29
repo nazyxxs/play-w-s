@@ -15,7 +15,7 @@
 
 - `src/engine.js` - правила, `src/board.js` - дошка, `src/main.js` - екрани, `src/api.js` - зв'язок із базою.
 - `supabase/shashky.sql` - таблиці й функції. Запускати в окремому проєкті Supabase.
-- `src/config.js` - адреса проєкту і publishable key. Поки вони порожні, працює лише гра на одному екрані.
+- `src/config.js` - адреса проєкту Supabase і publishable key (його можна показувати).
 
 Забутий пароль міняє власник бази в SQL Editor: `select sh.set_password('нік', 'новий пароль');`
 
