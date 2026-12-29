@@ -26,8 +26,6 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
-        env:
-          VITE_MAPILLARY_TOKEN: ${{ vars.MAPILLARY_TOKEN || secrets.MAPILLARY_TOKEN }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
